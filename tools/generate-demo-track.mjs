@@ -17,7 +17,8 @@
 
 import { writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const SR = 44100;
@@ -363,14 +364,22 @@ function toWav(channels, sampleRate) {
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
+const wantsMp3 = process.argv.includes('--mp3');
 const outIndex = process.argv.indexOf('--out');
-const wavPath = resolve(root, outIndex > -1 ? process.argv[outIndex + 1] : 'public/demo-track.wav');
+const keepWav = outIndex > -1 || !wantsMp3;
+
+// The WAV is only an intermediate for the MP3 build; keeping it out of public/
+// stops Vite from copying a 17 MB file into every deploy.
+const wavPath = keepWav
+  ? resolve(root, outIndex > -1 ? process.argv[outIndex + 1] : 'public/demo-track.wav')
+  : join(tmpdir(), 'rhythm-platformer-demo.wav');
+
 const wav = toWav([left, right], SR);
 writeFileSync(wavPath, wav);
 console.log(`wrote ${wavPath} (${(wav.length / 1024 / 1024).toFixed(1)} MB)`);
 
-if (process.argv.includes('--mp3')) {
-  const mp3Path = wavPath.replace(/\.wav$/, '.mp3');
+if (wantsMp3) {
+  const mp3Path = resolve(root, 'public/demo-track.mp3');
   execFileSync('ffmpeg', [
     '-y',
     '-loglevel',
