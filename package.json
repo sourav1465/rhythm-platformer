@@ -5,6 +5,9 @@
   "type": "module",
   "description": "A neon synthwave auto-runner whose levels are generated from the music you upload.",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

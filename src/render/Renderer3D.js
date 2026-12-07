@@ -74,6 +74,7 @@ export class Renderer3D {
     this.deathTime = 0;
     this.surgeTime = 0;
     this.nearMissTime = 0;
+    this.deathTime = 0;
 
     this.level = null;
     this.playerVisible = false;
@@ -142,6 +143,8 @@ export class Renderer3D {
       uGrid: { value: new THREE.Color('#37e6ff') },
       uAccent: { value: new THREE.Color('#9d4dff') },
       uSky: { value: new THREE.Color('#050016') },
+      uGaps: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] },
+      uGapCount: { value: 0 },
     };
 
     const geometry = new THREE.PlaneGeometry(1, 1);
@@ -534,6 +537,7 @@ export class Renderer3D {
     bg.uHaze.value.set(palette.haze);
 
     const ground = this.groundUniforms;
+    this.updateGapUniforms(game, scrollX);
     ground.uTime.value = this.time;
     ground.uBass.value = bass;
     ground.uBeat.value = beat;
@@ -610,7 +614,7 @@ export class Renderer3D {
       }
     }
 
-    this.particles.update(dt);
+    this.particles.update(this.deathTime > 0 ? dt * 0.35 : dt);
     this.updateRings(dt);
 
     // Post-processing uniforms.
@@ -619,6 +623,7 @@ export class Renderer3D {
     this.flash = Math.max(0, this.flash - dt * 3.2);
     this.invert = Math.max(0, this.invert - dt * 2.6);
     this.nearMissTime = Math.max(0, this.nearMissTime - dt * 6);
+    this.deathTime = Math.max(0, this.deathTime - dt);
     this.surgeTime = Math.max(0, this.surgeTime - dt * 1.4);
 
     const fx = this.fxUniforms;
@@ -635,6 +640,25 @@ export class Renderer3D {
     }
 
     this.composer.render(dt);
+  }
+
+  /** Feed the ground shader the gaps that are currently on screen (max 4). */
+  updateGapUniforms(game, scrollX) {
+    const uniform = this.groundUniforms;
+    if (!uniform) return;
+    let count = 0;
+    if (game?.level) {
+      const from = scrollX - this.viewWidth;
+      const to = scrollX + this.viewWidth * 2;
+      for (const obstacle of game.level.obstacles) {
+        if (obstacle.type !== 'gap') continue;
+        if (obstacle.gap.end < from || obstacle.gap.start > to) continue;
+        uniform.uGaps.value[count].set(obstacle.gap.start, obstacle.gap.end, 0, 0);
+        count += 1;
+        if (count === 4) break;
+      }
+    }
+    uniform.uGapCount.value = count;
   }
 
   updateRings(dt) {
@@ -675,8 +699,9 @@ export class Renderer3D {
     this.particles.spawn({ x, y, ...options });
   }
 
-  /** The runner coming apart on a fatal hit. */
+  /** The runner coming apart on a fatal hit, in slow motion. */
   shatter(x, y, colors = ['#ff2e88', '#4cf7ff', '#ffffff']) {
+    this.deathTime = 1.2;
     const perColor = Math.round(VISUAL.particles.deathBurst / colors.length);
     colors.forEach((color, index) => {
       this.particles.spawn({

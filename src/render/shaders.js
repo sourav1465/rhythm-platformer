@@ -213,6 +213,9 @@ export const groundFrag = /* glsl */ `
   uniform vec3 uAccent;
   uniform vec3 uAccent2;
   uniform vec3 uSky;
+  /** Up to four gaps in view: (startX, endX, 0, 0). */
+  uniform vec4 uGaps[4];
+  uniform int uGapCount;
 
   void main() {
     float y = vWorld.y;
@@ -240,6 +243,22 @@ export const groundFrag = /* glsl */ `
     // Bass ripple travelling along the floor.
     float ripple = sin(x * 0.017 - uTime * 5.0) * 0.5 + 0.5;
     col += uAccent2 * ripple * uBass * 0.06 * exp(-depth * 1.2);
+
+    // Holes: paint the abyss over the floor so gaps are visible, not just felt.
+    for (int i = 0; i < 4; i++) {
+      if (i >= uGapCount) break;
+      float start = uGaps[i].x;
+      float end = uGaps[i].y;
+      if (x <= start || x >= end) continue;
+
+      float edge = min(x - start, end - x);
+      float glow = exp(-edge * 0.09);
+      vec3 abyss = mix(vec3(0.01, 0.0, 0.03), vec3(0.0), clamp(depth * 2.0, 0.0, 1.0));
+      col = mix(abyss, uAccent2 * 0.55, glow * 0.85);
+      // Energy rising out of the hole.
+      float rise = sin(uTime * 3.0 - depth * 22.0 + x * 0.02) * 0.5 + 0.5;
+      col += uAccent * rise * uBass * 0.25 * (1.0 - depth);
+    }
 
     gl_FragColor = vec4(col, 1.0);
   }
