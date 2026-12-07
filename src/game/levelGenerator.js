@@ -20,7 +20,7 @@
 
 import { DIFFICULTIES, GAME, deriveJumpProfile } from '../config/gameConfig.js';
 import { createRng, hashSeed } from '../utils/rng.js';
-import { clamp, clamp01 } from '../utils/math.js';
+import { clamp01 } from '../utils/math.js';
 
 export const OBSTACLE_TYPES = ['spike', 'block', 'gap', 'platform'];
 
@@ -112,7 +112,7 @@ function makeObstacle(type, beat, index, fairness, config, rng) {
         ...base,
         width,
         height: 0,
-        x: centered * config.scrollSpeed - width / 2,
+        x: centered * config.scrollSpeed,
         y: 0,
         /** Ground disappears between these world x values. */
         gap: {
@@ -189,7 +189,10 @@ export function generateLevel(analysis, options = {}) {
 
     // Fairness: the runner needs a full jump plus landing time after the
     // previous obstacle before the next one can arrive.
-    const earliestCue = Math.max(lastCue + fairness.minSpacingSeconds, lastEnd + fairness.airtime * 0.45);
+    const earliestCue = Math.max(
+      lastCue + fairness.minSpacingSeconds,
+      lastEnd + fairness.airtime * 0.45,
+    );
     if (beat.time < earliestCue) continue;
 
     if (!rng.chance(difficulty.beatDensity)) continue;
@@ -243,8 +246,7 @@ function deriveSeed(analysis, difficultyId) {
  * Check a generated level against the physical limits.
  * Returns a (usually empty) list of human-readable problems.
  *
- * Used by the tests, and by `?debug` in the app to catch regressions in the
- * generator while tuning.
+ * Used by the tests to catch regressions in the generator while tuning.
  */
 export function validateLevel(level, config = GAME) {
   const problems = [];
@@ -260,7 +262,7 @@ export function validateLevel(level, config = GAME) {
 
     // x must correspond to the arrival time.
     const expectedX = obstacle.arriveTime * level.scrollSpeed;
-    if (Math.abs(obstacle.x - expectedX) > 1e-6 && obstacle.type !== 'gap') {
+    if (Math.abs(obstacle.x - expectedX) > 1e-6) {
       problems.push(`obstacle ${i}: x does not match arrival time`);
     }
 
@@ -311,27 +313,4 @@ export function validateLevel(level, config = GAME) {
   }
 
   return problems;
-}
-
-/** Ground height at a point: 0 everywhere except inside gaps. */
-export function groundExistsAt(level, x) {
-  for (const obstacle of level.obstacles) {
-    if (obstacle.type !== 'gap') continue;
-    if (x > obstacle.gap.start && x < obstacle.gap.end) return false;
-  }
-  return true;
-}
-
-/** How far through the song (0..1) the runner is. */
-export function progressAt(level, time) {
-  return clamp01(time / Math.max(1e-6, level.duration));
-}
-
-/** Small helper used by the UI to place obstacle markers on the waveform. */
-export function obstacleMarkerPositions(level) {
-  return level.obstacles.map((obstacle) => ({
-    type: obstacle.type,
-    x: clamp01(obstacle.time / Math.max(1e-6, level.duration)),
-    intensity: clamp(obstacle.intensity, 0, 1),
-  }));
 }
