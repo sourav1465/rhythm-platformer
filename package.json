@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "demo:build": "node tools/generate-demo-track.mjs --mp3",
     "format": "prettier --write \"{src,tests}/**/*.js\" \"*.{js,json,md,html}\""
   },
   "dependencies": {

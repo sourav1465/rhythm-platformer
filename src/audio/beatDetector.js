@@ -267,9 +267,7 @@ export function pickOnsets(frames, config = OFFLINE) {
   for (let i = 0; i < frames.length; i += 1) {
     const frame = frames[i];
     const isPeak =
-      flux[i] > threshold[i] &&
-      flux[i] >= (flux[i - 1] ?? 0) &&
-      flux[i] >= (flux[i + 1] ?? 0);
+      flux[i] > threshold[i] && flux[i] >= (flux[i - 1] ?? 0) && flux[i] >= (flux[i + 1] ?? 0);
     const isKick = frame.low > lowAverage[i] * config.onset.kickRatio && frame.lowNorm > 0.2;
 
     if (!isPeak && !isKick) continue;
@@ -289,19 +287,26 @@ export function pickOnsets(frames, config = OFFLINE) {
     lastIndex = i;
   }
 
-  return onsets.map(({ raw: _raw, locked: _locked, ...onset }) => onset);
+  // Normalise intensities across the whole song: without this every kick
+  // saturates at 1 and the level generator can only ever pick spikes.
+  const reference = percentile(
+    onsets.map((onset) => onset.raw),
+    0.95,
+  );
+  const scale = reference > 0 ? reference : 1;
+
+  return onsets.map(({ raw, ...onset }) => ({
+    ...onset,
+    intensity: Math.round(clamp01(Math.pow(raw / scale, 0.85)) * 1000) / 1000,
+  }));
 }
 
 function makeOnset(frame, isKick) {
-  const intensity = clamp01(
-    frame.fluxNorm * 0.72 + frame.lowNorm * 0.62 + (isKick ? 0.12 : 0),
-  );
   return {
     time: frame.time,
-    intensity,
+    intensity: 0,
     band: frame.band,
-    raw: frame.fluxNorm,
-    locked: false,
+    raw: frame.fluxNorm * 0.72 + frame.lowNorm * 0.62 + (isKick ? 0.12 : 0),
   };
 }
 
@@ -371,7 +376,7 @@ export function estimateBpm(onsets, config = OFFLINE.bpm) {
     const { phase, score } = bestPhase(onsets, period, tolerance);
     // Slightly favour slower tempos: 120 and 180 both fit a 120 BPM track
     // when every other onset is weak, but 120 is the better explanation.
-    const weighted = score * (1 - (bpm - config.min) / (config.max - config.min) * 0.05);
+    const weighted = score * (1 - ((bpm - config.min) / (config.max - config.min)) * 0.05);
     if (weighted > best.score) best = { bpm, score: weighted, phase };
   }
 
@@ -453,23 +458,18 @@ export function detectSections(samples, sampleRate, config = OFFLINE.sections) {
   // make its own chorus look average.
   const reference = energies.reduce((sum, value) => sum + value, 0) / energies.length || 1e-6;
 
-  const maxNovelty = Math.max(
-    1e-6,
-    ...energies.map((value, index) => (index === 0 ? 0 : Math.max(0, value - energies[index - 1]))),
-  );
-
   const raw = timeline.map((point, index) => {
     const relative = point.energy / reference;
-    const jump = index === 0 ? 0 : point.energy - energies[index - 1];
-    const novelty = Math.max(0, jump) / maxNovelty;
 
+    // Loudness tiers, relative to the average of the whole song. Simple and
+    // predictable beats a clever classifier here: a "drop" is the loudest
+    // sustained material, a "chorus" the next tier down.
     let type = 'verse';
-    if (novelty > config.dropThreshold && relative > 1.05) type = 'drop';
-    else if (relative > 1.18) type = 'chorus';
-    else if (relative < 0.62) type = 'verse';
+    if (relative > config.dropThreshold + 0.7) type = 'drop';
+    else if (relative > 1.05) type = 'chorus';
 
-    if (index <= 3 && relative < 0.55) type = 'intro';
-    if (index >= timeline.length - 4 && relative < 0.55) type = 'outro';
+    if (index <= 2 && relative < 0.7) type = 'intro';
+    if (index >= timeline.length - 3 && relative < 0.72) type = 'outro';
     return { time: point.time, type, energy: relative };
   });
 
@@ -481,7 +481,12 @@ export function detectSections(samples, sampleRate, config = OFFLINE.sections) {
       last.end = point.time + 1;
       last.energy = (last.energy + point.energy) / 2;
     } else {
-      merged.push({ start: point.time, end: point.time + 1, type: point.type, energy: point.energy });
+      merged.push({
+        start: point.time,
+        end: point.time + 1,
+        type: point.type,
+        energy: point.energy,
+      });
     }
   }
 
@@ -536,7 +541,15 @@ export function computeWaveform(samples, buckets = 512) {
  * for the UI with progress reporting.
  */
 export function analyzeAudioBuffer(audioBuffer, options = {}) {
-  const config = { ...OFFLINE, ...options, bands: OFFLINE.bands, flux: OFFLINE.flux, onset: OFFLINE.onset, bpm: OFFLINE.bpm, sections: OFFLINE.sections };
+  const config = {
+    ...OFFLINE,
+    ...options,
+    bands: OFFLINE.bands,
+    flux: OFFLINE.flux,
+    onset: OFFLINE.onset,
+    bpm: OFFLINE.bpm,
+    sections: OFFLINE.sections,
+  };
   const duration = audioBuffer.duration ?? audioBuffer.length / audioBuffer.sampleRate;
 
   if (!Number.isFinite(duration) || duration < (options.minDuration ?? 8)) {
@@ -600,12 +613,8 @@ export async function analyzeAudioBufferAsync(audioBuffer, options = {}) {
   const { onProgress } = options;
   const yieldEvery = options.yieldEvery ?? 24;
 
-  const progressSteps = [0.05, 0.2, 0.55, 0.85];
-  let step = 0;
-
   const report = (value) => onProgress?.(clamp01(value));
-
-  report(progressSteps[step++]);
+  report(0.05);
 
   // The heavy loop is inside computeOnsetEnvelope; chunk callbacks let the UI
   // breathe while it runs.
