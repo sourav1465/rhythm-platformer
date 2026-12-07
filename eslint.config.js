@@ -7,6 +7,14 @@ export default [
   },
   js.configs.recommended,
   {
+    files: ['tools/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2023,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+  },
+  {
     files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 2023,

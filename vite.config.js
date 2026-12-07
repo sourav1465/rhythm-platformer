@@ -8,6 +8,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // three.js alone is ~600 kB minified; one warning is not a signal here.
+    chunkSizeWarningLimit: 800,
   },
   server: {
     port: 5173,

@@ -27,7 +27,7 @@ const safeWrite = (key, value) => {
 };
 
 /** All saved runs, keyed by `songId:difficulty`. */
-export function loadScores() {
+function loadScores() {
   return safeRead(SCORES_KEY, {});
 }
 
@@ -75,7 +75,7 @@ export function loadSettings() {
   return { ...DEFAULT_SETTINGS, ...safeRead(SETTINGS_KEY, {}) };
 }
 
-export function saveSettings(settings) {
+function saveSettings(settings) {
   return safeWrite(SETTINGS_KEY, settings);
 }
 

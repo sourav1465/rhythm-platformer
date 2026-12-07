@@ -15,7 +15,7 @@ import {
   resampleLinear,
   snapToGrid,
 } from '../src/audio/beatDetector.js';
-import { fftInPlace, hannWindow, magnitudeSpectrum } from '../src/utils/fft.js';
+import { fftInPlace, hannWindow } from '../src/utils/fft.js';
 
 const SAMPLE_RATE = 22050;
 
@@ -83,10 +83,18 @@ describe('FFT', () => {
     for (let i = 0; i < size; i += 1) {
       frame[i] = Math.sin((2 * Math.PI * frequency * i) / sampleRate);
     }
-    const spectrum = magnitudeSpectrum(frame, hannWindow(size), new Float32Array(size / 2));
+    const window = hannWindow(size);
+    const re = Float32Array.from(frame, (value, index) => value * window[index]);
+    const im = new Float32Array(size);
+    fftInPlace(re, im);
     let peakBin = 0;
-    for (let bin = 1; bin < spectrum.length; bin += 1) {
-      if (spectrum[bin] > spectrum[peakBin]) peakBin = bin;
+    let peakMagnitude = 0;
+    for (let bin = 1; bin < size / 2; bin += 1) {
+      const magnitude = Math.hypot(re[bin], im[bin]);
+      if (magnitude > peakMagnitude) {
+        peakMagnitude = magnitude;
+        peakBin = bin;
+      }
     }
     const peakFrequency = (peakBin * sampleRate) / size;
     expect(Math.abs(peakFrequency - frequency)).toBeLessThan(30);
@@ -102,7 +110,8 @@ describe('signal helpers', () => {
     const buffer = {
       numberOfChannels: 2,
       length: 4,
-      getChannelData: (channel) => (channel === 0 ? Float32Array.from([1, 1, 0, 0]) : Float32Array.from([0, 1, 0, 1])),
+      getChannelData: (channel) =>
+        channel === 0 ? Float32Array.from([1, 1, 0, 0]) : Float32Array.from([0, 1, 0, 1]),
       sampleRate: 22050,
       duration: 4 / 22050,
     };
@@ -182,7 +191,6 @@ describe('tempo estimation', () => {
   });
 
   it('snaps jittered onsets onto the grid and drops far outliers', () => {
-    const period = 0.5;
     const onsets = [
       { time: 0.02, intensity: 0.5 },
       { time: 0.53, intensity: 0.6 },

@@ -17,7 +17,7 @@ export async function hashBuffer(arrayBuffer) {
 }
 
 /** FNV-1a over bytes; used when WebCrypto is unavailable (http:// origins). */
-export function cheapHash(bytes) {
+function cheapHash(bytes) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < bytes.length; i += 1) {
     hash ^= bytes[i];

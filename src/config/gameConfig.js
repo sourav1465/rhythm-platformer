@@ -15,14 +15,14 @@ export const GAME = {
   /** Where the runner sits on screen, as a fraction of the view. */
   playerScreenX: 0.3,
   /** Height of the ground line, as a fraction of the view (from the bottom). */
-  groundScreenY: 0.24,
+  groundScreenY: 0.22,
 
   /** Visible world height; width follows the aspect ratio. */
   viewHeight: 900,
 
   player: {
-    width: 34,
-    height: 46,
+    width: 40,
+    height: 54,
     /** Upward speed applied on take-off (units / second). */
     jumpVelocity: 700,
     /** Base downward acceleration (units / second²). */
@@ -37,11 +37,18 @@ export const GAME = {
     maxHoldTime: 0.16,
     /** Terminal fall speed, keeps long drops predictable. */
     maxFallSpeed: 1900,
+    /** Vertical stretch on take-off and squash on landing. */
+    stretchOnJump: 0.8,
+    squashOnLand: 1.25,
+    /** How much of the upward velocity survives an early release. */
+    cutMultiplier: 0.55,
+    /** The lowest a cut jump may go, as a fraction of the full jump velocity. */
+    cutFloor: 0.78,
   },
 
   obstacles: {
     /** Beat intensity above which a beat may become a spike. */
-    spikeIntensity: 0.62,
+    spikeIntensity: 0.78,
     blockIntensity: 0.3,
     gapIntensity: 0.22,
     platformIntensity: 0.45,
@@ -156,9 +163,4 @@ export function deriveJumpProfile(config = GAME) {
     /** Player standing height, handy for clearance checks. */
     playerHeight: height,
   };
-}
-
-/** Seconds of clearance a jump provides at its apex. */
-export function jumpApexOffset(config = GAME) {
-  return deriveJumpProfile(config).airtime / 2;
 }

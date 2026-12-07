@@ -55,7 +55,10 @@ export const OFFLINE = {
     window: 4,
     /** A section must last at least this long to be reported. */
     minDuration: 8,
-    /** Energy jump (relative) that marks a drop. */
+    /**
+     * Loudness above the song average that marks a drop: the section must be
+     * 1.25× the average, and a chorus 1.05×.
+     */
     dropThreshold: 0.55,
   },
 };
@@ -82,12 +85,4 @@ export const REALTIME = {
     /** Minimum seconds between two detected kicks (realtime). */
     minInterval: 0.11,
   },
-};
-
-export const DEMO_TRACK = {
-  duration: 96,
-  bpm: 124,
-  sampleRate: 44100,
-  /** Peak amplitude of the generated mix, in [0, 1]. */
-  peak: 0.82,
 };

@@ -67,26 +67,23 @@ export const VISUAL = {
     bassWarp: 1.1,
     bassSpeed: 0.9,
     beatFlash: 0.55,
-    sunHeight: 0.58,
+    sunHeight: 0.21,
     gridDensity: 1,
     noiseScale: 2.4,
   },
 
   parallax: {
-    /** Layer speeds as a fraction of the world scroll (parallax factors). */
-    layers: [
-      { factor: 0.08, height: 0.34, color: '#2a0b52', bob: 0.45, seed: 11 },
-      { factor: 0.17, height: 0.26, color: '#3d0f72', bob: 0.7, seed: 23 },
-      { factor: 0.3, height: 0.18, color: '#52128f', bob: 1, seed: 37 },
-    ],
-    /** World units the skyline bobs for a full-scale bass hit. */
-    bobAmount: 14,
+    /**
+     * The three skyline depths are drawn in one shader pass; this scales how
+     * far they bob on a full-scale bass hit.
+     */
+    bobAmount: 1,
   },
 
   post: {
-    bloomStrength: 1.15,
-    bloomRadius: 0.65,
-    bloomThreshold: 0.62,
+    bloomStrength: 1.0,
+    bloomRadius: 0.55,
+    bloomThreshold: 0.6,
     chromaticBase: 0.0012,
     chromaticBeat: 0.008,
     scanlineStrength: 0.22,
@@ -100,14 +97,12 @@ export const VISUAL = {
     /** Extra zoom during drops. */
     dropZoom: 0.03,
     /** Time-slow factor on a near miss. */
-    nearMissSlow: 0.45,
-    nearMissDuration: 0.12,
   },
 
   player: {
     trailSegments: 44,
     trailSpacing: 0.012,
-    trailWidth: 26,
+    trailWidth: 16,
     squashJump: 0.72,
     squashLand: 1.28,
     glow: 2.6,
@@ -180,6 +175,4 @@ export const AUTO_QUALITY = {
   sampleSeconds: 4,
   downgradeFps: 45,
   upgradeFps: 58,
-  /** Never upgrade automatically; a player can pick a higher tier by hand. */
-  allowUpgrade: false,
 };

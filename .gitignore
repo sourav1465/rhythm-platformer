@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Vite cache
 .vite/
+
+# Generated demo audio intermediate
+public/demo-track.wav

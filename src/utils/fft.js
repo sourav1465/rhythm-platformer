@@ -61,31 +61,6 @@ export function hannWindow(size) {
   return window;
 }
 
-/**
- * Magnitude spectrum of a real signal frame.
- * `out` is reused between calls to avoid garbage on long songs.
- */
-export function magnitudeSpectrum(frame, window, out) {
-  const size = frame.length;
-  const re = new Float32Array(size);
-  const im = new Float32Array(size);
-  for (let i = 0; i < size; i += 1) {
-    re[i] = frame[i] * (window ? window[i] : 1);
-  }
-  fftInPlace(re, im);
-  const bins = size >> 1;
-  const spectrum = out ?? new Float32Array(bins);
-  for (let i = 0; i < bins; i += 1) {
-    spectrum[i] = Math.hypot(re[i], im[i]) / size;
-  }
-  return spectrum;
-}
-
-/** FFT bin index → frequency in Hz. */
-export function binToFrequency(bin, fftSize, sampleRate) {
-  return (bin * sampleRate) / fftSize;
-}
-
 /** Frequency in Hz → the nearest FFT bin index. */
 export function frequencyToBin(frequency, fftSize, sampleRate) {
   return Math.max(0, Math.round((frequency * fftSize) / sampleRate));
