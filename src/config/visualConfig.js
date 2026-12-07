@@ -115,7 +115,6 @@ export const VISUAL = {
     landBurst: 18,
     perfectBurst: 34,
     deathBurst: 220,
-    gapRise: 40,
   },
 };
 
@@ -129,13 +128,10 @@ export const QUALITY = {
     label: 'Low',
     pixelRatio: 1,
     bloom: false,
-    bloomResolution: 0.5,
     chromatic: false,
     grain: false,
     trail: 18,
     particles: 320,
-    skylineLayers: 2,
-    backgroundLayers: 2,
     dprCap: 1,
   },
   medium: {
@@ -143,13 +139,10 @@ export const QUALITY = {
     label: 'Medium',
     pixelRatio: 1.25,
     bloom: true,
-    bloomResolution: 0.5,
     chromatic: true,
     grain: true,
     trail: 32,
     particles: 800,
-    skylineLayers: 3,
-    backgroundLayers: 3,
     dprCap: 1.5,
   },
   ultra: {
@@ -157,13 +150,10 @@ export const QUALITY = {
     label: 'Ultra',
     pixelRatio: 2,
     bloom: true,
-    bloomResolution: 1,
     chromatic: true,
     grain: true,
     trail: 44,
     particles: 1400,
-    skylineLayers: 3,
-    backgroundLayers: 3,
     dprCap: 2,
   },
 };
@@ -174,5 +164,4 @@ export const QUALITY_ORDER = ['low', 'medium', 'ultra'];
 export const AUTO_QUALITY = {
   sampleSeconds: 4,
   downgradeFps: 45,
-  upgradeFps: 58,
 };

@@ -7,6 +7,8 @@
  */
 
 export const OFFLINE = {
+  /** Songs shorter than this cannot produce a playable level. */
+  minDuration: 8,
   /** FFT window size (samples). 2048 @ 44.1 kHz ≈ 46 ms, a good beat window. */
   fftSize: 2048,
   /** Hop between windows. Smaller = finer timing resolution, slower analysis. */
@@ -51,8 +53,8 @@ export const OFFLINE = {
   },
 
   sections: {
-    /** Window (seconds) over which energy is compared. */
-    window: 4,
+    /** Resolution (seconds) of the loudness timeline used for section labels. */
+    resolution: 1,
     /** A section must last at least this long to be reported. */
     minDuration: 8,
     /**

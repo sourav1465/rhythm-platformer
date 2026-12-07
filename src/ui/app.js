@@ -53,7 +53,6 @@ export class App {
 
     this.currentScreen = null;
     this.screenDisposer = null;
-    this.canResume = false;
     this.pauseModalOpen = false;
     this.resultsShown = false;
     this.resultsTimer = 0;
@@ -138,7 +137,6 @@ export class App {
   showTitle() {
     this.game.stop();
     this.game.state = GAME_STATE.IDLE;
-    this.canResume = Boolean(this.game.song) && this.game.state !== GAME_STATE.PLAYING;
     this.renderer.setLevel(null);
     this.clearScreen();
 
@@ -580,7 +578,6 @@ export class App {
 
     this.game.update(dt);
     const mode = this.game.state === GAME_STATE.IDLE ? 'title' : 'game';
-    this.game.audioValues = this.game.audioValues ?? {};
 
     this.renderer.render(dt, {
       game: this.game,

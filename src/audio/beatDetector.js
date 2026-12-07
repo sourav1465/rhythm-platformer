@@ -450,7 +450,7 @@ export function energyTimeline(samples, sampleRate, stepSeconds = 1) {
  * explainable.
  */
 export function detectSections(samples, sampleRate, config = OFFLINE.sections) {
-  const timeline = energyTimeline(samples, sampleRate, 1);
+  const timeline = energyTimeline(samples, sampleRate, config.resolution);
   if (timeline.length === 0) return [];
 
   const energies = timeline.map((point) => point.energy);
@@ -552,10 +552,11 @@ export function analyzeAudioBuffer(audioBuffer, options = {}) {
   };
   const duration = audioBuffer.duration ?? audioBuffer.length / audioBuffer.sampleRate;
 
-  if (!Number.isFinite(duration) || duration < (options.minDuration ?? 8)) {
+  const minDuration = options.minDuration ?? config.minDuration;
+  if (!Number.isFinite(duration) || duration < minDuration) {
     throw new AudioAnalysisError(
       'too-short',
-      `This song is ${duration?.toFixed?.(1) ?? 0}s long — at least 8 seconds are needed to build a level.`,
+      `This song is ${duration?.toFixed?.(1) ?? 0}s long — at least ${minDuration} seconds are needed to build a level.`,
     );
   }
 

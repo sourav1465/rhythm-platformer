@@ -544,15 +544,16 @@ export class Renderer3D {
     const player = game?.player;
     const playing =
       Boolean(player) && ['playing', 'paused', 'dead', 'finished'].includes(game?.state);
+    const alive = Boolean(player?.alive);
 
     this.playerUniforms.uTime.value = this.time;
     this.playerUniforms.uBeat.value = beat;
     this.playerUniforms.uColor.value.set(palette.accent);
 
-    this.playerMesh.visible = playing && player.alive;
-    this.playerGlow.visible = playing && player.alive;
+    this.playerMesh.visible = playing && alive;
+    this.playerGlow.visible = playing && alive;
 
-    if (playing) {
+    if (playing && alive) {
       const comboIndex = comboColorIndex(game.score?.combo ?? 0);
       const comboColor = COMBO_COLORS[comboIndex];
       this.trail.setColor(comboColor);

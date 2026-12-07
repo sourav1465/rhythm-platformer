@@ -95,9 +95,6 @@ export const GAME = {
     { grade: 'B', minAccuracy: 0.7, color: '#b06bff' },
     { grade: 'C', minAccuracy: 0, color: '#ff5c8a' },
   ],
-
-  /** Songs shorter than this cannot produce a playable level. */
-  minSongDuration: 8,
 };
 
 /**
