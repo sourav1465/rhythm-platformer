@@ -600,7 +600,9 @@ export class App {
   }
 
   updateAutoQuality(dt) {
-    if (this.settings.quality !== 'auto') return;
+    // The 2D fallback has no quality tiers to trade against; measuring it would
+    // only produce a misleading "quality dropped" message.
+    if (this.settings.quality !== 'auto' || this.renderer.isFallback) return;
     this.fpsSamples.push(dt);
     if (this.fpsSamples.length > 120) this.fpsSamples.shift();
     this.qualityCooldown = Math.max(0, this.qualityCooldown - dt);
