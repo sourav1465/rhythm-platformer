@@ -1,5 +1,7 @@
 # Rhythm Platformer
 
+> **Play it live:** https://sourav1465.github.io/rhythm-platformer/
+
 An auto-runner where the level is the song. Drop in any audio file and the game
 analyses it in the browser, turns its beats into spikes, blocks, gaps and
 floating platforms, and scrolls a neon synthwave world whose lights, camera and
