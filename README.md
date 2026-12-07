@@ -87,7 +87,7 @@ plain arithmetic, which is what makes it unit-testable in Node.
    song average becomes `chorus`, the loudest sustained material `drop`, quiet
    edges `intro`/`outro`. The rest is `verse`.
 
-Measured on the bundled demo (96 s, 124 BPM): **124.0 BPM detected at 73 % grid
+Measured on the bundled demo (96 s, 124 BPM): **124.0 BPM detected at 72 % grid
 confidence, 188 onsets, analysed in about 0.7 s** on the machine this was built
 on, in a single thread, with no Web Worker.
 
@@ -126,8 +126,8 @@ platform, then enforces them:
 `validateLevel()` re-checks all of those invariants; the tests run it against
 every difficulty and several seeds.
 
-On the demo, Normal produces **73 obstacles** (52 spikes, 10 gaps, 8 platforms,
-3 blocks), Easy 62 and Hard 161 — with zero fairness violations.
+On the demo, Normal produces **71 obstacles** (53 spikes, 6 gaps, 7 platforms,
+5 blocks), Easy 62 and Hard 161 — with zero fairness violations.
 
 ### Rendering — `src/render/`
 
